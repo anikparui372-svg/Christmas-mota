@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas Project</title>
+
+<style>
+body{
+  margin:0;
+  height:100vh;
+  background:linear-gradient(#b3e5ff,#ffffff);
+  overflow:hidden;
+  font-family:sans-serif;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+/* Snow */
+.snow{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:5;
+}
+.snow span{
+  position:absolute;
+  top:-10px;
+  color:#f7fbff;
+  filter:drop-shadow(0 0 8px white);
+  opacity:.95;
+  animation:fall linear infinite;
+}
+@keyframes fall{
+  to{ transform:translateY(110vh) rotate(360deg); opacity:.7; }
+}
+
+/* PAGE */
+.page{
+  position:absolute;
+  inset:0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+/* ---------- Stylish Gift Box ---------- */
+.gift-wrap{
+  position:relative;
+  z-index:10;
+  cursor:pointer;
+}
+
+.gift{
+  width:150px;
+  height:150px;
+  border-radius:26px;
+  background:linear-gradient(145deg,#ff2f6d,#ff0033);
+  box-shadow:0 22px 45px rgba(0,0,0,.35), inset 0 0 28px rgba(255,255,255,.55);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  position:relative;
+  transition:.35s;
+}
+.gift:before{
+  content:"";
+  position:absolute;
+  top:8px;
+  left:10px;
+  width:60%;
+  height:35%;
+  background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,0));
+  border-radius:18px;
+  filter:blur(2px);
+  opacity:.9;
+}
+.gift:after{
+  content:"";
+  position:absolute;
+  top:0;
+  left:-80%;
+  width:60px;
+  height:150%;
+  background:linear-gradient(120deg,rgba(255,255,255,.7),rgba(255,255,255,0));
+  transform:skewX(-25deg);
+  animation:sweep 3.5s infinite;
+}
+@keyframes sweep{
+  0%{ left:-80%; }
+  60%{ left:140%; }
+  100%{ left:140%; }
+}
+.gift:hover{
+  transform:translateY(-8px) scale(1.08);
+  box-shadow:0 28px 55px rgba(0,0,0,.45);
+}
+
+.ribbon{
+  position:absolute;
+  width:24px;
+  height:100%;
+  background:linear-gradient(#ffd500,#ffbe00);
+  left:50%;
+  transform:translateX(-50%);
+  border-radius:12px;
+  box-shadow:inset 0 0 10px rgba(0,0,0,.25);
+}
+.ribbon:after{
+  content:"";
+  position:absolute;
+  width:150px;
+  height:24px;
+  top:50%;
+  left:-63px;
+  background:linear-gradient(#ffd500,#ffbe00);
+  border-radius:12px;
+}
+
+.bow{
+  position:absolute;
+  top:-26px;
+  width:48px;
+  height:48px;
+  border-radius:50%;
+  background:radial-gradient(#fff06a,#ffdb00);
+  box-shadow:0 0 22px rgba(255,230,0,.9), inset 0 0 10px rgba(255,255,255,.9);
+}
+  .gift span{
+    position:absolute;
+  color:#333333;
+  font-weight:800;
+  font-size:88px;
+  text-shadow:0 0 12px rgba(255,255,255,.9);
+  letter-spacing:.5px;
+}
+
+/* Stylish text under gift */
+.gift-text{
+  margin-top:15px;
+  font-size:32px;
+  font-weight:900;
+  color:#333333;
+  text-shadow: 0 0 6px #ff4d6d, 0 0 12px #ff1744;
+  font-family:'Dancing Sript', cursive;
+  text-align:center;
+  animation: floatText 2.5s infinite alternate;
+}
+@keyframes floatText{
+  0%{ transform: translateY(0); }
+  100%{ transform: translateY(-6px); }
+}
+
+.gift span{
+  color:#333333;
+  font-weight:800;
+  font-size:18px;
+  text-shadow:0 0 12px rgba(255,255,255,.9);
+  letter-spacing:.5px;
+}
+
+/* PAGE 2 */
+.page2{
+  visibility:hidden;
+  opacity:0;
+  transition:.4s;
+}
+.page2.show{ visibility:visible; opacity:1; }
+
+.photo-box{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+.photo-box img.main-photo{
+  width:380px;
+  border-radius:18px;
+  box-shadow:0 18px 35px rgba(0,0,0,.28);
+  margin-bottom:20px;
+}
+.photo-box img.gif-overlay{
+  position:absolute;
+  top:40%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:150px;
+  height:190px;
+}
+
+/* Buttons */
+#openButton,#nextButton{
+  padding:10px 20px;
+  background:#ff4d6d;
+  color:#fff;
+  border:none;
+  border-radius:10px;
+  font-size:16px;
+  cursor:pointer;
+  box-shadow:0 4px 8px rgba(0,0,0,.3);
+  transition:.3s;
+  margin-top:10px;
+}
+#openButton:hover,#nextButton:hover{
+  background:#ff1744;
+  transform:scale(1.05);
+}
+#nextButton{ display:none; }
+
+/* Flip cards */
+.flip-card{
+  position:absolute;
+  width:60px;
+  height:60px;
+  perspective: 1000px;
+  cursor:pointer;
+  display:none; /* initially hidden */
+}
+.flip-card-inner{
+  position:relative;
+  width:100%;
+  height:100%;
+  text-align:center;
+  transition: transform 0.6s;
+  transform-style: preserve-3d;
+}
+.flip-card.flipped .flip-card-inner{
+  transform: rotateY(180deg);
+}
+.flip-card-front, .flip-card-back{
+  position:absolute;
+  width:100%;
+  height:100%;
+  backface-visibility: hidden;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:50px;
+  border-radius:8px;
+  background:#fff8dc;
+  box-shadow:0 4px 8px rgba(0,0,0,0.3);
+}
+.flip-card-back{
+  transform: rotateY(180deg);
+  font-size:16px;
+  padding:5px;
+  box-sizing:border-box;
+}
+
+/* Wish card */
+.wish-wrapper{
+  position:absolute; top:50%; left:50%;
+  transform:translate(-50%,-50%);
+  width:220px; height:220px;
+}
+
+/* Static card stays */
+.card-static{
+  position:absolute; inset:0;
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 12px 28px rgba(0,0,0,.45);
+  z-index:1;
+}
+.card-static img{ width:100%; height:100%; object-fit:cover; }
+
+/* Sliding gif card */
+.card-slide{
+  position:absolute; inset:0;
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 12px 28px rgba(0,0,0,.55);
+  transition:1s ease;
+  cursor:pointer;
+  z-index:2;
+}
+.card-slide img{ width:100%; height:100%; object-fit:cover; }
+
+/* Static message with scroll */
+.static-message{
+  position:absolute;
+  top:0; left:0; right:0; bottom:0;
+  padding:15px;
+  background:rgba(255,255,255,0.9);
+  border-radius:16px;
+  overflow-y:auto;
+  display:none;
+  z-index:3;
+}
+.static-message p{ line-height:1.5; }
+.scroll-icon{
+  position:absolute;
+  bottom:8px;
+  right:10px;
+  font-size:18px;
+  color:#ff4d6d;
+  animation: bounce 1.2s infinite;
+  pointer-events:none;
+}
+@keyframes bounce{
+  0%,100%{ transform:translateY(0); }
+  50%{ transform:translateY(6px); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="snow" id="snow"></div>
+  <audio id="bgAudio" src="m.mp3"></audio>
+
+<!-- PAGE 1 -->
+<div class="page page1">
+  <div class="gift-wrap" onclick="openGift()">
+    <div class="gift">
+      <div class="ribbon"></div>
+      <div class="bow"></div>
+      <span>Open Gift</span>
+      
+    </div>
+    <div class="gift-text">for someone special</div>
+  </div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page page2" id="page2">
+  <div class="photo-box">
+
+    <img id="mainPhoto" class="main-photo" src="a.png">
+    <img id="gifOverlay" class="gif-overlay" src="b.gif">
+
+    <button id="openButton">Open</button>
+    <button id="nextButton">Next</button>
+
+    <!-- Flip cards -->
+    <div class="flip-card" style="top:10%;left:10%;">
+      <div class="flip-card-inner">
+        <div class="flip-card-front">📄</div>
+        <div class="flip-card-back">You🫵🏻</div>
+      </div>
+    </div>
+    <div class="flip-card" style="top:20%;left:70%;">
+      <div class="flip-card-inner">
+        <div class="flip-card-front">📄</div>
+        <div class="flip-card-back">Are 😚</div>
+      </div>
+    </div>
+    <div class="flip-card" style="top:50%;left:30%;">
+      <div class="flip-card-inner">
+        <div class="flip-card-front">📄</div>
+        <div class="flip-card-back">My🖤</div>
+      </div>
+    </div>
+    <div class="flip-card" style="top:65%;left:60%;">
+      <div class="flip-card-inner">
+        <div class="flip-card-front">📄</div>
+        <div class="flip-card-back">Special ✨</div>
+      </div>
+    </div>
+    <div class="flip-card" style="top:80%;left:40%;">
+      <div class="flip-card-inner">
+        <div class="flip-card-front">📄</div>
+        <div class="flip-card-back">Gift 🎁</div>
+      </div>
+    </div>
+
+    <!-- Wish card wrapper -->
+     
+    <div class="wish-wrapper" id="wishWrap" style="display:none;">
+      <div class="card-static" id="staticCard">
+       
+        <img src="d.jpg">
+        <!-- Scrollable message -->
+        <div class="static-message" id="staticMessage">
+          <p>
+            This Christmas, I just want you to
+know how special you are to me.
+            <br>
+You are not just a part of my life
+you are the reason behind
+so many smiles and little
+moments.❤️
+            <br>
+I may not be perfect, 
+but I promise one thing
+whenever you share a wish
+a dream, or even a silly thought,
+I'll always try my best to be there for you.
+Thank you for being you.🖤✨
+            <br>
+Merry Christmas🌲☃️   </p>
+          <div class="scroll-icon">⬇️</div>
+        </div>
+      </div>
+      <div class="card-slide" id="slideCard">
+        <img src="e.gif">
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* snow */
+const snow=document.getElementById("snow");
+for(let i=0;i<140;i++){
+  let s=document.createElement("span");
+  s.innerHTML="❄";
+  s.style.fontSize=(Math.random()*18+8)+"px";
+  s.style.left=Math.random()*100+"%";
+  s.style.animationDuration=(Math.random()*4+3)+"s";
+  s.style.animationDelay=Math.random()*4+"s";
+  snow.appendChild(s);
+}
+  /* 🎧 AUDIO */
+const bgAudio = document.getElementById("bgAudio");
+
+
+/* Page navigation */
+function openGift(){
+  document.querySelector(".page1").style.display="none";
+  page2.classList.add("show");
+  bgAudio.currentTime = 0;
+  bgAudio.play();
+}
+
+/* Buttons */
+const flipCards=document.querySelectorAll(".flip-card");
+const nextButton=document.getElementById("nextButton");
+const wishWrap=document.getElementById("wishWrap");
+const slideCard=document.getElementById("slideCard");
+const staticMessage=document.getElementById("staticMessage");
+
+openButton.onclick=()=>{
+  mainPhoto.src="c.png";
+  
+  gifOverlay.style.display="none";
+  openButton.style.display="none";
+  flipCards.forEach(c=>c.style.display="block");
+};
+
+flipCards.forEach(c=>{
+  c.onclick=()=>{
+    c.classList.toggle("flipped");
+    const allDone=[...flipCards].every(x=>x.classList.contains("flipped"));
+    nextButton.style.display=allDone?"block":"none";
+  };
+});
+
+nextButton.onclick = () => {
+  // hide flip cards
+  flipCards.forEach(c => {
+    c.style.display = "none";
+    c.classList.remove("flipped");
+  });
+  nextButton.style.display = "none";
+  wishWrap.style.display = "block";
+
+  // change only mainPhoto
+  mainPhoto.src = "k.png"; // ekhane notun photo path dao
+};
+
+/* Slide effect */
+slideCard.onclick=()=>{
+  slideCard.style.transform="translateY(140%)";
+  slideCard.style.opacity="0";
+  // ⛔ Stop audio when wish-card opens
+  bgAudio.pause();
+  bgAudio.currentTime = 0;
+
+  setTimeout(()=>{
+    staticMessage.style.display="block";
+  },300);
+};
+
+/* Click static card to hide message and bring slideCard up */
+document.getElementById("staticCard").onclick=()=>{
+  staticMessage.style.display="none";
+  slideCard.style.transform="translateY(0)";
+  slideCard.style.opacity="1";
+};
+</script>
+
+</body>
+</html>
